@@ -1,0 +1,24 @@
+{
+  "name": "night-line",
+  "version": "0.2.0",
+  "description": "Vintage railroad skin for Claude Code: a real-time day/night prairie sky, five engines taking turns, ticket-style message bubbles and soft rail sounds.",
+  "author": {
+    "name": "protonico1101"
+  },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "latitude": {
+      "type": "string",
+      "title": "Latitude",
+      "description": "Your latitude in decimal degrees (e.g. 39.96) for accurate sunrise and sunset. Leave blank to guess from your time zone.",
+      "default": ""
+    },
+    "longitude": {
+      "type": "string",
+      "title": "Longitude",
+      "description": "Your longitude in decimal degrees, negative west of Greenwich (e.g. -83.00). Leave blank to guess from your time zone.",
+      "default": ""
+    }
+  }
+}

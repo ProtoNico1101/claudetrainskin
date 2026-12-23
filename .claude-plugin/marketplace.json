@@ -1,0 +1,13 @@
+{
+  "name": "claudetrainskin",
+  "description": "Night Line: a vintage railroad skin for Claude Code with a real-time day/night sky and five trains.",
+  "owner": {
+    "name": "protonico1101"
+  },
+  "plugins": [
+    {
+      "name": "night-line",
+      "source": "./"
+    }
+  ]
+}
