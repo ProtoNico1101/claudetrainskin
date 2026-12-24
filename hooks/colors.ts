@@ -8,9 +8,9 @@ const ROLES = {
   pro: '#8a6fa8', // twilight violet
 } as const
 
-// Night: coal smoke, brass fittings and lamp-lit timetable paper.
+// Coal smoke, brass fittings and lamp-lit timetable paper, worn day and night.
 export const night = makeColors({
-  label: 'Night Line (night)',
+  label: 'Night Line',
   only: 'dark',
   roles: ROLES,
   dark: {
@@ -23,26 +23,6 @@ export const night = makeColors({
         'text-primary': '#f1e6cf',
         'text-secondary': '#d2c3a5',
         'text-muted': '#ab9b7c',
-      },
-    },
-  },
-})
-
-// Day: a printed timetable in a sunny station office.
-export const day = makeColors({
-  label: 'Night Line (day)',
-  only: 'light',
-  roles: ROLES,
-  light: {
-    gray: {
-      anchors: {
-        'surface-0': '#e6dbc2',
-        'surface-1': '#ede4cf',
-        'surface-2': '#f5efe0',
-        'surface-3': '#f5efe0',
-        'text-primary': '#231a10',
-        'text-secondary': '#4a3d2c',
-        'text-muted': '#655640',
       },
     },
   },
