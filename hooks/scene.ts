@@ -106,24 +106,25 @@ export function buildScene({ sun, nowSeconds }: SceneInput): string {
   const N = 1 - L
   const W = clamp01(1 - Math.abs(a - 1) / 10) // sunrise and sunset warmth
 
-  // sky
-  const skyTop = mix(mix('#07080f', '#3d78bd', L), '#4a3a6a', W * 0.35)
-  const skyMid = mix(mix('#151320', '#86b6df', L), '#b8607a', W * 0.6)
-  const skyLow = mix(mix('#3b2a24', '#d6e6ef', L), '#f08a3c', W * 0.9)
-  const skyHorizon = mix(mix('#5a3826', '#eef2ea', L), '#ffb060', W * 0.95)
+  // sky. Every large surface stays deep enough, noon included, for the app's light text to
+  // read straight on it: there is no veil over the scene.
+  const skyTop = mix(mix('#07080f', '#17406b', L), '#2e2450', W * 0.5)
+  const skyMid = mix(mix('#151320', '#1d4467', L), '#5c2c46', W * 0.7)
+  const skyLow = mix(mix('#2f211c', '#28485f', L), '#6e3418', W * 0.9)
+  const skyHorizon = mix(mix('#432a1d', '#2f4b59', L), '#6c3714', W * 0.95)
 
   // land, hazier by day
-  const far = mix(mix('#1c1820', '#7488a0', L), '#7a5a6a', W * 0.3)
-  const hills = mix(mix('#151217', '#55744a', L), '#5a4a48', W * 0.3)
-  const bank = mix('#0e0b0a', '#6d5c46', L)
+  const far = mix(mix('#1c1820', '#30475f', L), '#4a3444', W * 0.3)
+  const hills = mix(mix('#151217', '#34502f', L), '#3e3230', W * 0.3)
+  const bank = mix('#0e0b0a', '#4d3f2e', L)
   const ballast = mix('#1a1410', '#8a7a66', L)
   const rail = mix('#4a3a2a', '#9a9a94', L)
   const ties = mix('#140f0c', '#4a3626', L)
-  const ground1 = mix('#110d0b', '#55743a', L)
-  const ground2 = mix('#080606', '#3e5a2a', L)
+  const ground1 = mix('#110d0b', '#344e24', L)
+  const ground2 = mix('#080606', '#2a421d', L)
   const poles = mix('#0a0808', '#4a3a2a', L)
   const wires = mix('#1c1612', '#3a332c', L)
-  const cloud = mix(mix('#2a2630', '#ffffff', L), '#ffd2a8', W * 0.6)
+  const cloud = mix(mix('#2a2630', '#304a62', L), '#5c3c30', W * 0.6)
 
   // sun along its arc through the daylight hours, east (left) to west (right)
   let sunMarkup = ''
@@ -153,7 +154,7 @@ export function buildScene({ sun, nowSeconds }: SceneInput): string {
     return `<g class="tr tr${k}" transform="translate(${rest} 0)">${draw(look)}</g>`
   }).join('')
 
-  const cloudOpacity = (0.15 + 0.75 * L).toFixed(2)
+  const cloudOpacity = (0.15 + 0.5 * L).toFixed(2)
   const cloudPhase = (i: number) => -mod(nowSeconds + i * 90, 360)
   const clouds = [
     CLOUD(300, 120, 1.2),
@@ -180,7 +181,7 @@ export function buildScene({ sun, nowSeconds }: SceneInput): string {
 <stop offset="1" stop-color="#f4e7c3" stop-opacity="0"/>
 </radialGradient>
 <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5">
-<stop offset="0" stop-color="#fff0c8" stop-opacity="0.55"/>
+<stop offset="0" stop-color="#ffd890" stop-opacity="0.3"/>
 <stop offset="1" stop-color="#fff0c8" stop-opacity="0"/>
 </radialGradient>
 <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">

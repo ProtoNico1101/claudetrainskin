@@ -32,7 +32,7 @@ function styleFor(c: Ink): ThemeStyle {
     fontSize: 14,
     lineHeight: 21,
     padding: 14,
-    shadow: { y: 3, blur: 10, color: '#000000' },
+    shadow: 'none', // crisp edges: no soft glow around a message
     fill: {
       vector: {
         viewBox: 64,
@@ -104,24 +104,24 @@ const SOUND: ThemeSound = {
 }
 
 // The app stays coal-and-brass dark around the clock; only the backdrop's sky follows the sun.
-// The glass is more solid while the sun is up, so muted text stays readable over a bright sky.
-function lookFor(isDay: boolean, withExtras: boolean): ThemeSetArgs {
-  const backdrop = { scene: SCENE_ID, glass: { blur: 14, tint: '#15110d', opacity: isDay ? 0.84 : 0.74 } } as const
+// No glass over the scene: every row has a solid box, and scene.ts keeps the sky deep enough for text.
+function lookFor(withExtras: boolean): ThemeSetArgs {
+  const backdrop = { scene: SCENE_ID, glass: { blur: 0, opacity: 0 } } as const
   const base: ThemeSetArgs = { colors: night.theme, backdrop, overrideColorScheme: 'dark' }
   return withExtras ? { ...base, style: styleFor(INK), sound: SOUND } : base
 }
 
-async function applyLook($: EngineInterface, isDay: boolean): Promise<void> {
+async function applyLook($: EngineInterface): Promise<void> {
   const unpainted = night.problems.find(line => line.startsWith("Desktop won't paint"))
   if (unpainted !== undefined) $.ui.toast(`Night Line: ${unpainted}`)
 
   try {
-    const set = await $.theme.set(lookFor(isDay, true))
+    const set = await $.theme.set(lookFor(true))
     if (!set.isDrawn) $.ui.status(`Night Line not drawn: ${set.reason}`)
   } catch (error) {
     $.ui.log(`Night Line: full theme refused (${String(error)}); retrying with colors and backdrop only.`)
     try {
-      await $.theme.set(lookFor(isDay, false))
+      await $.theme.set(lookFor(false))
     } catch (fallbackError) {
       $.ui.log(`Night Line: fallback theme also refused: ${String(fallbackError)}`)
       $.ui.toast(`Night Line could not be applied: ${String(fallbackError)}`)
@@ -129,30 +129,54 @@ async function applyLook($: EngineInterface, isDay: boolean): Promise<void> {
   }
 }
 
+// Rows the theme's own style can't reach, each put in the same brass-ruled box as a tool row.
+const ROW_BOX = {
+  backgroundColor: INK.tool, borderStyle: 'round', borderColor: INK.toolRule, paddingX: 1, alignSelf: 'flex-start',
+} as const
+
 // Module state: starts over at each reload, when register and session.start run again.
 let place: Place = resolvePlace('', '')
-let shownDay: boolean | undefined // which glass is on screen
+let isLookSet = false
 
 async function tick($: EngineInterface): Promise<void> {
   const now = await $.clock.now()
   const sun = sunAt(now, place)
   const next: SkyState = { alt: sun.alt, dayFrac: sun.dayFrac, isUp: sun.isUp, at: now }
   await update($, sky, () => next)
-  if (shownDay !== sun.isUp) {
-    shownDay = sun.isUp
-    await applyLook($, sun.isUp)
+  if (!isLookSet) {
+    isLookSet = true
+    await applyLook($)
   }
 }
 
 export const register: Register = (on, options) => {
   place = resolvePlace(options.latitude, options.longitude)
-  shownDay = undefined
+  isLookSet = false
 
   on('session.start', async ($, e, next) => {
     $.ui.log(`Night Line: lighting the sky for ${place.source}.`, { to: 'debug' })
     await tick($)
     $.clock.every(REFRESH_MS, () => tick($))
     return next(e)
+  })
+
+  // An unfolded group draws as tool rows, which have boxes already.
+  on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
+    if (e.surface !== 'desktop' || e.props.isExpanded === true) return next(e)
+    const { Box } = $.ui.resolve(e)
+    return <Box {...ROW_BOX}>{await next(e)}</Box>
+  })
+
+  on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
+    if (e.surface !== 'desktop') return next(e)
+    const { Box } = $.ui.resolve(e)
+    return <Box {...ROW_BOX}>{await next(e)}</Box>
+  })
+
+  on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
+    if (e.surface !== 'desktop') return next(e)
+    const { Box } = $.ui.resolve(e)
+    return <Box {...ROW_BOX}>{await next(e)}</Box>
   })
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
