@@ -4,7 +4,7 @@ Night Line restyles the Claude desktop app's Code sessions (and the Claude mobil
 
 ## What it does
 
-- **Real-time day and night.** The sky, light and land follow the actual sun where you are: stars and a moon at night, warm dawn and dusk, a blue sky with drifting clouds by day. The app colors switch with it: coal-and-brass dark at night, printed-timetable light by day.
+- **Real-time day and night.** The sky, light and land follow the actual sun where you are: stars and a moon at night, warm dawn and dusk, a blue sky with drifting clouds by day. The app itself stays coal-and-brass dark around the clock.
 - **Five trains take turns** crossing the scene, one every 80 seconds: a steam passenger train, a steam freight with a caboose, a rounded-nose diesel streamliner, a diesel freight with hoppers, and a track crew's handcar. Headlamps, cab lights and lit coach windows come on after dark.
 - **Message styling.** Your messages are railroad tickets; Claude's replies are timetable plates with brass rivets; tool calls are small brass-ruled rows.
 - **Soft sound cues** (no background noise): a puff of steam when you send, a rail click for tools, a distant whistle when Claude finishes, a crossing bell for questions. Turn them on with the speaker button in the session's title bar.

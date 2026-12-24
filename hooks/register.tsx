@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Register, ThemeSetArgs, ThemeSound, ThemeStyle, ThemeMessageRule, EngineInterface } from 'claude-code'
 
-import { day, night } from './colors'
+import { night } from './colors'
 import { buildScene } from './scene'
 import { resolvePlace, sunAt, type Place } from './sun'
 import type { SkyState } from '../types'
@@ -13,19 +13,14 @@ const sky = atom({ plugin: 'night-line', key: 'sky' } as const, { alt: -30, dayF
   shape: 'sky-1',
 })
 
-// ---- message styles, one set per palette -----------------------------------------------
+// ---- message styles --------------------------------------------------------------------
 type Hex = `#${string}`
 type Ink = Record<"paper" | "ink" | "rule" | "plate" | "plateInk" | "plateRule" | "rivet" | "tool" | "toolInk" | "toolRule", Hex>
 
-const NIGHT_INK: Ink = {
+const INK: Ink = {
   paper: '#eadcbc', ink: '#2a1f14', rule: '#8b6a3e',
   plate: '#211b15', plateInk: '#f1e6cf', plateRule: '#8a6a35', rivet: '#b8904a',
   tool: '#1c1712', toolInk: '#d2c3a5', toolRule: '#5a4628',
-}
-const DAY_INK: Ink = {
-  paper: '#f2cfa6', ink: '#2a1f14', rule: '#8b5a2e',
-  plate: '#fbf7ec', plateInk: '#231a10', plateRule: '#9a7638', rivet: '#9a7638',
-  tool: '#f3ecdc', toolInk: '#4a3d2c', toolRule: '#b89a66',
 }
 
 function styleFor(c: Ink): ThemeStyle {
@@ -108,26 +103,23 @@ const SOUND: ThemeSound = {
   },
 }
 
+// The app stays coal-and-brass dark around the clock; only the backdrop's sky follows the sun.
+// The glass is more solid while the sun is up, so muted text stays readable over a bright sky.
 function lookFor(isDay: boolean, withExtras: boolean): ThemeSetArgs {
-  const palette = isDay ? day : night
-  const backdrop = {
-    scene: SCENE_ID,
-    glass: isDay ? { blur: 14, tint: '#efe6d2', opacity: 0.7 } : { blur: 14, tint: '#15110d', opacity: 0.74 },
-  }
-  const base: ThemeSetArgs = { colors: palette.theme, backdrop, overrideColorScheme: isDay ? 'light' : 'dark' }
-  return withExtras ? { ...base, style: styleFor(isDay ? DAY_INK : NIGHT_INK), sound: SOUND } : base
+  const backdrop = { scene: SCENE_ID, glass: { blur: 14, tint: '#15110d', opacity: isDay ? 0.84 : 0.74 } } as const
+  const base: ThemeSetArgs = { colors: night.theme, backdrop, overrideColorScheme: 'dark' }
+  return withExtras ? { ...base, style: styleFor(INK), sound: SOUND } : base
 }
 
 async function applyLook($: EngineInterface, isDay: boolean): Promise<void> {
-  const palette = isDay ? day : night
-  const unpainted = palette.problems.find(line => line.startsWith("Desktop won't paint"))
-  if (unpainted !== undefined) $.ui.toast(`Night Line (${isDay ? 'day' : 'night'}): ${unpainted}`)
+  const unpainted = night.problems.find(line => line.startsWith("Desktop won't paint"))
+  if (unpainted !== undefined) $.ui.toast(`Night Line: ${unpainted}`)
 
   try {
     const set = await $.theme.set(lookFor(isDay, true))
     if (!set.isDrawn) $.ui.status(`Night Line not drawn: ${set.reason}`)
   } catch (error) {
-    $.ui.log(`Night Line: full ${isDay ? 'day' : 'night'} theme refused (${String(error)}); retrying with colors and backdrop only.`)
+    $.ui.log(`Night Line: full theme refused (${String(error)}); retrying with colors and backdrop only.`)
     try {
       await $.theme.set(lookFor(isDay, false))
     } catch (fallbackError) {
@@ -139,7 +131,7 @@ async function applyLook($: EngineInterface, isDay: boolean): Promise<void> {
 
 // Module state: starts over at each reload, when register and session.start run again.
 let place: Place = resolvePlace('', '')
-let shownDay: boolean | undefined // which palette is on screen
+let shownDay: boolean | undefined // which glass is on screen
 
 async function tick($: EngineInterface): Promise<void> {
   const now = await $.clock.now()
